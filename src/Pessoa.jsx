@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import LoginButton from "./LoginButton";
 import LogoutButton from "./LogoutButton";
 
+// const BASE_URL = "http://18.229.143.89:8080";
 const BASE_URL = "/api";
 
 export default function ViagensApp() {
@@ -15,6 +16,7 @@ export default function ViagensApp() {
   const [destino, setDestino] = useState("");
   const [descricao, setDescricao] = useState("");
   const [transporte, setTransporte] = useState("");
+  const [idViagem, setIdViagem] = useState(0);
 
   const { user, isAuthenticated, getAccessTokenSilently } = useAuth0();
 
@@ -131,6 +133,44 @@ export default function ViagensApp() {
     }
   }
 
+  async function handleDelete(e) {
+    e.preventDefault();
+    if (!token) {
+      setError("Token não disponível. Aguarde a autenticação.");
+      return;
+    }
+
+    setError(null);
+
+     try {
+      const res = await fetch(`${BASE_URL}/viagem/${idViagem}`, {
+        method: "DELETE",
+        headers: { 
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`,
+        }
+      });
+
+      console.log('Response status POST:', res.status);
+      
+      if (!res.ok) {
+        const errorText = await res.text();
+        throw new Error(`Erro ${res.status}: ${errorText}`);
+      }
+
+      console.log('Deletado com sucesso:');
+
+      setOrigem("");
+      setDestino("");
+      setDescricao("");
+      setTransporte("");
+      
+    } catch (err) {
+      console.error('Erro ao criar:', err);
+      setError(err.message);
+    }
+  }
+
   return (
     <div className="min-h-screen p-6 bg-gray-50 font-sans">
       <div className="mb-6 p-4 bg-white rounded shadow">
@@ -185,6 +225,17 @@ export default function ViagensApp() {
               Recarregar
             </button>
           </div>
+          <div className="grid grid-cols-1 gap-3">
+            <input 
+              value={idViagem} 
+              onChange={e => setIdViagem(e.target.value)} 
+              placeholder="Id para deletar" 
+              className="p-2 border rounded" 
+            />
+          </div>
+          <button type="button" onClick={handleDelete} className="px-4 py-2 bg-gray-200 rounded">
+              Recarregar
+            </button>
         </form>
 
         {error && (
